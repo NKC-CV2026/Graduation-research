@@ -109,7 +109,7 @@
 
         <TextView
             android:id="@+id/dataSource"
-            android:text="出典：日本道路交通情報センター（JARTIC）「交通規制情報」\nhttps://www.jartic.or.jp/service/opendata/"
+            android:text="出典：日本道路交通情報センター（JARTIC）「交通規制情報」\nhttps://www.jartic.or.jp/service/opendata/\n© OpenStreetMap contributors\nVOICEVOX:四国めたん"
             android:layout_marginTop="42dp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

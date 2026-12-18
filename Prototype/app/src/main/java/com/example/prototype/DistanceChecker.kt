@@ -132,33 +132,37 @@ class DistanceChecker(private val context: Context) {
             }
             Log.d("DistanceCheck", "接近しました！")
 
-            val alertMode = checker.getAlertMode()
-
-            // 警告音が鳴っていなければ再生する
-            if (alertMode == FirstLaunchCheck.MODE_SOUND || alertMode == FirstLaunchCheck.MODE_BOTH) {
-                if (mediaPlayer?.isPlaying != true) {
-                    //音声ファイルを開始時に戻し、再生
-                    mediaPlayer?.seekTo(0)
-                    mediaPlayer?.start()
-                }
-            }
-
-            //バイブレーション開始 (androidのバージョンによってコードが違うので分岐)
-            if (alertMode == FirstLaunchCheck.MODE_VIBRATION || alertMode == FirstLaunchCheck.MODE_BOTH) {
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                    vibrator?.vibrate(
-                        VibrationEffect.createWaveform(
-                            longArrayOf(0, 500, 300, 500),
-                            0
-                        )
-                    )
-                } else {
-                    vibrator?.vibrate(
-                        longArrayOf(0, 500, 300, 500),
-                        0
-                    )
-                }
-            }
+            // 音声・バイブレーション通知
+            playAlert()
+//            Log.d("DistanceCheck", "接近しました！")
+//
+//            val alertMode = checker.getAlertMode()
+//
+//            // 警告音が鳴っていなければ再生する
+//            if (alertMode == FirstLaunchCheck.MODE_SOUND || alertMode == FirstLaunchCheck.MODE_BOTH) {
+//                if (mediaPlayer?.isPlaying != true) {
+//                    //音声ファイルを開始時に戻し、再生
+//                    mediaPlayer?.seekTo(0)
+//                    mediaPlayer?.start()
+//                }
+//            }
+//
+//            //バイブレーション開始 (androidのバージョンによってコードが違うので分岐)
+//            if (alertMode == FirstLaunchCheck.MODE_VIBRATION || alertMode == FirstLaunchCheck.MODE_BOTH) {
+//                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+//                    vibrator?.vibrate(
+//                        VibrationEffect.createWaveform(
+//                            longArrayOf(0, 500, 300, 500),
+//                            0
+//                        )
+//                    )
+//                } else {
+//                    vibrator?.vibrate(
+//                        longArrayOf(0, 500, 300, 500),
+//                        0
+//                    )
+//                }
+//            }
         }
         // 次回比較するために、今回の距離を保存する
         previousDistance = distance
@@ -205,6 +209,62 @@ class DistanceChecker(private val context: Context) {
 //    fun stopChecking() {
 //        handler.removeCallbacks(checkRunnable)
 //    }
+
+    // 選択されたモードに応じて通知する
+    fun playAlert(isTest: Boolean = false) {
+
+        val alertMode = checker.getAlertMode()
+
+        Log.d("ALERT_TEST", "通知モード=$alertMode テスト=$isTest")
+
+        // 音声通知
+        if (alertMode == FirstLaunchCheck.MODE_SOUND ||
+            alertMode == FirstLaunchCheck.MODE_BOTH) {
+
+            Log.d("ALERT_TEST", "音声通知実行")
+
+            if (mediaPlayer?.isPlaying != true) {
+                mediaPlayer?.seekTo(0)
+                mediaPlayer?.start()
+            }
+        }
+
+        // バイブレーション通知
+        if (alertMode == FirstLaunchCheck.MODE_VIBRATION ||
+            alertMode == FirstLaunchCheck.MODE_BOTH) {
+
+            Log.d("ALERT_TEST", "バイブレーション通知実行")
+
+            // テスト時は繰り返さない
+            val repeat = if (isTest) -1 else 0
+
+            if (android.os.Build.VERSION.SDK_INT >=
+                android.os.Build.VERSION_CODES.O) {
+
+                vibrator?.vibrate(
+                    VibrationEffect.createWaveform(
+                        pattern,
+                        repeat
+                    )
+                )
+
+            } else {
+                vibrator?.vibrate(pattern, repeat)
+            }
+        }
+    }
+
+    // 音声・バイブレーションを停止する
+    fun stopAlert() {
+
+        if (mediaPlayer?.isPlaying == true) {
+            mediaPlayer?.pause()
+        }
+
+        mediaPlayer?.seekTo(0)
+
+        vibrator?.cancel()
+    }
 // 停止判定の結果を端末に保存する
     private fun saveReport() {
         val prefs = context.getSharedPreferences(

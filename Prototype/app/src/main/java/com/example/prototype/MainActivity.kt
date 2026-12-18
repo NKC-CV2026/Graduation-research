@@ -38,6 +38,7 @@ class MainActivity : AppCompatActivity() {
 
     // 初回起動判定クラス
     private lateinit var checker: FirstLaunchCheck
+
     @RequiresPermission(anyOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
     private val LOCATION_PERMISSION_REQUEST_CODE = 100
     // Activity生成時に呼ばれる
@@ -327,6 +328,25 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
+            // 通知テスト実行ボタン
+            val btnTest = settingsView.findViewById<Button>(
+                R.id.btnTest
+            )
+
+            btnTest.setOnClickListener {
+
+                // 前回のテスト通知を停止
+                distanceChecker.stopAlert()
+
+                // 選択中の通知モードでテスト
+                distanceChecker.playAlert(true)
+            }
+
+            // 設定画面を閉じたらテストを停止
+            dialog.setOnDismissListener {
+                distanceChecker.stopAlert()
+            }
+
             //距離用SeekBar
             val seekDistance = settingsView.findViewById<SeekBar>(
                 R.id.seekDistance
@@ -373,6 +393,7 @@ class MainActivity : AppCompatActivity() {
         }
 
     }
+
 
     // レポートダイアログを表示
     private fun showReportDialog() {
@@ -434,12 +455,16 @@ class MainActivity : AppCompatActivity() {
         dialog.show()
     }
 
-    // Activity終了時に位置情報取得を停止する
+    // Activity終了時の処理
     override fun onDestroy() {
-        super.onDestroy()
+
+        // 通知テスト用リソースを解放
+        distanceChecker.release()
+
+        // 位置情報取得を停止
         locationGetter.stopLocationonUpdate()
-        // 停止
-//        distanceChecker.stopChecking()
+
+        super.onDestroy()
     }
 }
 
